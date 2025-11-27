@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>C Notebook (Colab-style, multi-notebook)</title>
+  <style>
+    :root {
+      --bg: #111;
+      --bg2: #1e1e1e;
+      --bg3: #2a2a2a;
+      --border: #333;
+      --text: #eee;
+      --accent: #4caf50;
+      --accent2: #2196f3;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 8px 16px;
+      background: #202124;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-area {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .title {
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .subtitle {
+      font-size: 11px;
+      opacity: 0.8;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    button {
+      border: none;
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--accent2);
+      color: #fff;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .status {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    select {
+      background: #2a2a2a;
+      color: var(--text);
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      padding: 3px 6px;
+      font-size: 13px;
+      max-width: 180px;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    #notebook {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 16px 80px;
+    }
+
+    .cell {
+      background: var(--bg2);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      padding: 6px 8px 8px;
+    }
+
+    .cell-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 12px;
+      color: #bbb;
+    }
+
+    .cell-toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      background: var(--bg3);
+      color: #ddd;
+    }
+
+    .cell-toolbar-right button {
+      border-radius: 3px;
+      padding: 2px 6px;
+      font-size: 11px;
+    }
+
+    .cell-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: vertical;
+      min-height: 60px;
+      background: #111;
+      color: var(--text);
+      padding: 6px;
+      margin-bottom: 4px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13px;
+      border-radius: 4px;
+    }
+
+    .cell.text .cell-input {
+      font-family: inherit;
+      background: #151515;
+      white-space: pre-wrap;
+    }
+
+    .cell-output {
+      background: #050505;
+      border-radius: 4px;
+      padding: 6px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      margin-top: 4px;
+      border: 1px solid #222;
+    }
+
+    .cell-output.empty {
+      display: none;
+    }
+
+    #side-panel {
+      width: 260px;
+      border-left: 1px solid var(--border);
+      background: #181818;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    #stdin-area {
+      width: 100%;
+      min-height: 80px;
+      resize: vertical;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg2);
+      color: var(--text);
+      padding: 6px;
+      outline: none;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13px;
+      white-space: pre-wrap;
+    }
+
+    small {
+      opacity: 0.9;
+    }
+
+    ul {
+      padding-left: 18px;
+      margin: 4px 0 0;
+    }
+
+    li {
+      margin-bottom: 2px;
+    }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      background: #222;
+      padding: 1px 3px;
+      border-radius: 3px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-area">
+      <div class="title" id="current-notebook-title">C Notebook</div>
+      <div class="subtitle" id="current-notebook-subtitle">Notebook: Untitled</div>
+    </div>
+    <div class="toolbar">
+      <label style="font-size:12px;">
+        Notebooks:
+        <select id="notebook-select">
+          <option value="">(none)</option>
+        </select>
+      </label>
+      <button id="new-notebook-btn" class="btn-ghost">+ New notebook</button>
+      <button id="add-code" class="btn-ghost">+ Code</button>
+      <button id="add-text" class="btn-ghost">+ Text</button>
+      <button id="save-btn" class="btn-secondary">💾 Save</button>
+      <span id="global-status" class="status">Ready</span>
+    </div>
+  </header>
+
+  <main>
+    <div id="notebook"></div>
+
+    <aside id="side-panel">
+      <div>
+        <strong>Program Input (stdin)</strong>
+        <small><br />Used by all C code cells for <code>scanf()</code> etc.</small>
+      </div>
+      <textarea id="stdin-area">10 20</textarea>
+      <div>
+        <strong>Tips</strong>
+        <ul>
+          <li>Use <code>//</code> or <code>/* */</code> comments in code cells.</li>
+          <li>Text cells are for notes, summaries, formulas, etc.</li>
+          <li>Each notebook is saved separately. Choose one from the dropdown.</li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const notebookEl = document.getElementById("notebook");
+    const addCodeBtn = document.getElementById("add-code");
+    const addTextBtn = document.getElementById("add-text");
+    const saveBtn = document.getElementById("save-btn");
+    const globalStatusEl = document.getElementById("global-status");
+    const stdinEl = document.getElementById("stdin-area");
+    const notebookSelect = document.getElementById("notebook-select");
+    const newNotebookBtn = document.getElementById("new-notebook-btn");
+    const titleEl = document.getElementById("current-notebook-title");
+    const subtitleEl = document.getElementById("current-notebook-subtitle");
+
+    let currentNotebookName = "Untitled"; // logical notebook name
+
+    function setNotebookName(name) {
+      currentNotebookName = name || "Untitled";
+      subtitleEl.textContent = "Notebook: " + currentNotebookName;
+      titleEl.textContent = "C Notebook";
+    }
+
+    function createCellElement(type, source = "", idx = null) {
+      const cell = document.createElement("div");
+      cell.classList.add("cell", type);
+
+      const toolbar = document.createElement("div");
+      toolbar.classList.add("cell-toolbar");
+
+      const left = document.createElement("div");
+      left.classList.add("cell-toolbar-left");
+
+      const badge = document.createElement("span");
+      badge.classList.add("badge");
+      badge.textContent = type === "code" ? "Code (C)" : "Text";
+
+      const label = document.createElement("span");
+      label.textContent = idx !== null ? (type === "code" ? `In [${idx}]` : `Text [${idx}]`) : "";
+
+      left.appendChild(badge);
+      left.appendChild(label);
+
+      const right = document.createElement("div");
+      right.classList.add("cell-toolbar-right");
+
+      if (type === "code") {
+        const runBtn = document.createElement("button");
+        runBtn.textContent = "Run ▶";
+        runBtn.classList.add("btn-primary");
+        runBtn.addEventListener("click", () => runCodeCell(cell));
+        right.appendChild(runBtn);
+      }
+
+      const toggleBtn = document.createElement("button");
+      toggleBtn.textContent = type === "code" ? "Text" : "Code";
+      toggleBtn.classList.add("btn-ghost");
+      toggleBtn.addEventListener("click", () => toggleCellType(cell));
+      right.appendChild(toggleBtn);
+
+      const upBtn = document.createElement("button");
+      upBtn.textContent = "↑";
+      upBtn.classList.add("btn-ghost");
+      upBtn.addEventListener("click", () => moveCell(cell, -1));
+      right.appendChild(upBtn);
+
+      const downBtn = document.createElement("button");
+      downBtn.textContent = "↓";
+      downBtn.classList.add("btn-ghost");
+      downBtn.addEventListener("click", () => moveCell(cell, 1));
+      right.appendChild(downBtn);
+
+      const delBtn = document.createElement("button");
+      delBtn.textContent = "✕";
+      delBtn.classList.add("btn-ghost");
+      delBtn.addEventListener("click", () => {
+        if (confirm("Delete this cell?")) {
+          cell.remove();
+          renumberCells();
+        }
+      });
+      right.appendChild(delBtn);
+
+      toolbar.appendChild(left);
+      toolbar.appendChild(right);
+      cell.appendChild(toolbar);
+
+      const textarea = document.createElement("textarea");
+      textarea.classList.add("cell-input");
+      textarea.value = source || "";
+      cell.appendChild(textarea);
+
+      if (type === "code") {
+        const output = document.createElement("pre");
+        output.classList.add("cell-output", "empty");
+        output.textContent = "";
+        cell.appendChild(output);
+      }
+
+      return cell;
+    }
+
+    function renumberCells() {
+      const cells = [...document.querySelectorAll(".cell")];
+      cells.forEach((cell, idx) => {
+        const label = cell.querySelector(".cell-toolbar-left span:nth-child(2)");
+        if (!label) return;
+        if (cell.classList.contains("code")) {
+          label.textContent = `In [${idx + 1}]`;
+        } else {
+          label.textContent = `Text [${idx + 1}]`;
+        }
+      });
+    }
+
+    function moveCell(cell, direction) {
+      if (!cell || !cell.parentElement) return;
+      const siblings = [...cell.parentElement.children];
+      const index = siblings.indexOf(cell);
+      const newIndex = index + direction;
+
+      if (newIndex < 0 || newIndex >= siblings.length) return;
+
+      if (direction < 0) {
+        cell.parentElement.insertBefore(cell, siblings[newIndex]);
+      } else {
+        cell.parentElement.insertBefore(cell, siblings[newIndex].nextSibling);
+      }
+      renumberCells();
+    }
+
+    function toggleCellType(cell) {
+      const textarea = cell.querySelector(".cell-input");
+      const source = textarea ? textarea.value : "";
+      const isCode = cell.classList.contains("code");
+      const newType = isCode ? "text" : "code";
+
+      const newCell = createCellElement(newType, source);
+
+      cell.parentElement.insertBefore(newCell, cell.nextSibling);
+      cell.remove();
+      renumberCells();
+    }
+
+    async function runCodeCell(cell) {
+      const textarea = cell.querySelector(".cell-input");
+      const output = cell.querySelector(".cell-output");
+
+      if (!textarea || !output) return;
+
+      output.classList.remove("empty");
+      output.textContent = "Running...";
+
+      try {
+        const res = await fetch("/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            code: textarea.value,
+            stdin: stdinEl.value
+          })
+        });
+
+        const data = await res.json();
+
+        if (!data.ok) {
+          if (data.stage === "compile") {
+            output.textContent = "Compilation error:\n\n" + (data.output || "");
+          } else {
+            output.textContent = "Error:\n\n" + (data.output || data.error || "Unknown error");
+          }
+        } else {
+          let text = "";
+          if (data.stdout) text += data.stdout;
+          if (data.stderr) text += "\n[stderr]\n" + data.stderr;
+          output.textContent = text || "(no output)";
+        }
+      } catch (err) {
+        output.textContent = "Failed to contact server:\n" + err;
+      }
+    }
+
+    function getNotebookData() {
+      const cells = [...document.querySelectorAll(".cell")].map(cell => {
+        const type = cell.classList.contains("code") ? "code" : "text";
+        const textarea = cell.querySelector(".cell-input");
+        return {
+          type,
+          source: textarea ? textarea.value : ""
+        };
+      });
+      return { cells };
+    }
+
+    async function saveNotebook(showStatus = true) {
+      if (!currentNotebookName) {
+        currentNotebookName = "Untitled";
+      }
+
+      const payload = getNotebookData();
+      payload.name = currentNotebookName;
+
+      if (showStatus) {
+        saveBtn.disabled = true;
+        globalStatusEl.textContent = "Saving...";
+      }
+
+      try {
+        const res = await fetch("/save_notebook", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (data.ok) {
+          setNotebookName(data.name);
+          ensureNotebookInSelect(data.name);
+          notebookSelect.value = data.name;
+          if (showStatus) globalStatusEl.textContent = "Saved ✔";
+        } else {
+          if (showStatus) globalStatusEl.textContent = "Save failed";
+          console.error("Save failed:", data.message || data);
+        }
+      } catch (err) {
+        if (showStatus) globalStatusEl.textContent = "Save error";
+        console.error("Save error:", err);
+      } finally {
+        if (showStatus) {
+          setTimeout(() => {
+            globalStatusEl.textContent = "Ready";
+            saveBtn.disabled = false;
+          }, 1200);
+        }
+      }
+    }
+
+    async function loadNotebook(name) {
+      globalStatusEl.textContent = "Loading notebook...";
+      try {
+        const res = await fetch("/load_notebook?name=" + encodeURIComponent(name || ""));
+        const data = await res.json();
+
+        if (data.ok && Array.isArray(data.cells)) {
+          notebookEl.innerHTML = "";
+          data.cells.forEach((cellData, index) => {
+            const c = createCellElement(cellData.type || "code", cellData.source || "", index + 1);
+            notebookEl.appendChild(c);
+          });
+          renumberCells();
+          setNotebookName(data.name || name || "Untitled");
+          ensureNotebookInSelect(currentNotebookName);
+          notebookSelect.value = currentNotebookName;
+          globalStatusEl.textContent = "Notebook loaded";
+        } else {
+          globalStatusEl.textContent = "Load error";
+          console.error("Load error:", data.message || data);
+        }
+      } catch (err) {
+        globalStatusEl.textContent = "Load error";
+        console.error("Load error:", err);
+      } finally {
+        setTimeout(() => {
+          globalStatusEl.textContent = "Ready";
+        }, 1500);
+      }
+    }
+
+    async function loadNotebookList() {
+      try {
+        const res = await fetch("/list_notebooks");
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.notebooks)) {
+          notebookSelect.innerHTML = "";
+          const placeholder = document.createElement("option");
+          placeholder.value = "";
+          placeholder.textContent = "(select notebook)";
+          notebookSelect.appendChild(placeholder);
+
+          data.notebooks.forEach(name => {
+            const opt = document.createElement("option");
+            opt.value = name;
+            opt.textContent = name;
+            notebookSelect.appendChild(opt);
+          });
+        }
+      } catch (err) {
+        console.error("Error loading notebook list:", err);
+      }
+    }
+
+    function ensureNotebookInSelect(name) {
+      const value = name || "Untitled";
+      const options = [...notebookSelect.options];
+      const existing = options.find(o => o.value === value);
+      if (!existing) {
+        const opt = document.createElement("option");
+        opt.value = value;
+        opt.textContent = value;
+        notebookSelect.appendChild(opt);
+      }
+    }
+
+    addCodeBtn.addEventListener("click", () => {
+      const cell = createCellElement("code", "");
+      notebookEl.appendChild(cell);
+      renumberCells();
+      cell.querySelector(".cell-input")?.focus();
+    });
+
+    addTextBtn.addEventListener("click", () => {
+      const cell = createCellElement("text", "");
+      notebookEl.appendChild(cell);
+      renumberCells();
+      cell.querySelector(".cell-input")?.focus();
+    });
+
+    saveBtn.addEventListener("click", () => saveNotebook(true));
+
+    newNotebookBtn.addEventListener("click", async () => {
+      const name = prompt("Enter new notebook name:", "Untitled");
+      if (name === null) return; // cancelled
+      const trimmed = name.trim();
+      if (!trimmed) {
+        alert("Notebook name cannot be empty.");
+        return;
+      }
+      // load default cells for this new notebook
+      await loadNotebook(trimmed);
+      await loadNotebookList();
+    });
+
+    notebookSelect.addEventListener("change", async () => {
+      const name = notebookSelect.value;
+      if (!name) return;
+      await loadNotebook(name);
+    });
+
+    // Auto-save every 30 seconds
+    setInterval(() => {
+      saveNotebook(false);
+    }, 30000);
+
+    window.addEventListener("load", async () => {
+      await loadNotebookList();
+      await loadNotebook("Untitled");
+    });
+  </script>
+</body>
+</html>
